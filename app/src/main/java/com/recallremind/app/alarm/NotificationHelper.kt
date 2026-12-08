@@ -1,6 +1,7 @@
 package com.recallremind.app.alarm
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -65,6 +66,7 @@ class NotificationHelper(private val context: Context) {
         }
     }
 
+    @SuppressLint("MissingPermission")
     fun showItemReminder(item: ReminderItem) {
         if (!hasNotificationPermission()) return
         ensureChannels()
@@ -143,6 +145,7 @@ class NotificationHelper(private val context: Context) {
         notificationManager.notify(itemNotificationId(item.id), builder.build())
     }
 
+    @SuppressLint("MissingPermission")
     fun showMorningBriefing(repository: ReminderRepository, forceWhenEmpty: Boolean = false) {
         if (!hasNotificationPermission()) return
         ensureChannels()
@@ -190,6 +193,7 @@ class NotificationHelper(private val context: Context) {
         notificationManager.notify(NOTIFICATION_ID_MORNING, notification)
     }
 
+    @SuppressLint("MissingPermission")
     fun syncPersistentNotification(repository: ReminderRepository) {
         if (!hasNotificationPermission()) return
         ensureChannels()
