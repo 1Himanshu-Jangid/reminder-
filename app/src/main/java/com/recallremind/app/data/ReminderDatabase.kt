@@ -58,6 +58,7 @@ class ReminderRepository private constructor(context: Context) {
         refreshItems()
     }
 
+    @Synchronized
     fun refreshItems() {
         val db = dbHelper.readableDatabase
         val result = mutableListOf<ReminderItem>()
@@ -110,6 +111,7 @@ class ReminderRepository private constructor(context: Context) {
             .sortedBy { it.nextTriggerAt }
     }
 
+    @Synchronized
     fun insertItem(item: ReminderItem): ReminderItem {
         val db = dbHelper.writableDatabase
         val id = db.insert(ReminderDbHelper.TABLE_ITEMS, null, item.toContentValues())
@@ -118,6 +120,23 @@ class ReminderRepository private constructor(context: Context) {
         return saved
     }
 
+    @Synchronized
+    fun restoreItem(item: ReminderItem): ReminderItem {
+        val db = dbHelper.writableDatabase
+        val values = item.toContentValues().apply {
+            if (item.id > 0L) put("id", item.id)
+        }
+        val id = db.insertWithOnConflict(
+            ReminderDbHelper.TABLE_ITEMS,
+            null,
+            values,
+            SQLiteDatabase.CONFLICT_REPLACE
+        )
+        refreshItems()
+        return if (item.id > 0L) item else item.copy(id = id)
+    }
+
+    @Synchronized
     fun updateItem(item: ReminderItem) {
         val db = dbHelper.writableDatabase
         db.update(
@@ -129,6 +148,7 @@ class ReminderRepository private constructor(context: Context) {
         refreshItems()
     }
 
+    @Synchronized
     fun deleteItem(id: Long) {
         val db = dbHelper.writableDatabase
         db.delete(ReminderDbHelper.TABLE_ITEMS, "id = ?", arrayOf(id.toString()))
